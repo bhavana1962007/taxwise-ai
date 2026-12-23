@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile information.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "TaxScenario": {
+      "title": "TaxScenario",
+      "description": "Saved FY 2025-26 income tax scenario and comparison summary.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "financialYear": {
+          "type": "string",
+          "enum": ["2025-26"]
+        },
+        "recommendedRegime": {
+          "type": "string",
+          "enum": ["old", "new", "equal"]
+        },
+        "grossIncome": {
+          "type": "number"
+        },
+        "oldTax": {
+          "type": "number"
+        },
+        "newTax": {
+          "type": "number"
+        },
+        "annualSavings": {
+          "type": "number"
+        },
+        "profile": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "financialYear",
+        "recommendedRegime",
+        "grossIncome",
+        "oldTax",
+        "newTax",
+        "annualSavings",
+        "profile",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiFeedback": {
+      "title": "AiFeedback",
+      "description": "User relevance evaluation of an AI-generated tax recommendation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recommendationTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["helpful", "not_relevant"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "recommendationTitle", "section", "rating", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document isolating PII."
+    },
+    "/taxScenarios/{scenarioId}": {
+      "schema": { "$ref": "#/entities/TaxScenario" },
+      "description": "Owner-scoped saved tax calculation scenarios and comparison results."
+    },
+    "/aiFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/AiFeedback" },
+      "description": "Owner-scoped ratings evaluating AI tax-saving recommendations."
+    }
+  }
+}
